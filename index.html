@@ -238,8 +238,24 @@
 </div>
 <script>
 let roadshows = [];
+try {
+  const saved = localStorage.getItem('formex_roadshows');
+  if (saved) roadshows = JSON.parse(saved);
+} catch (e) {
+  console.error('Error cargando roadshows:', e);
+  roadshows = [];
+}
 let currentId = null;
 let leadCounter = 0;
+
+function persistRoadshows() {
+  try {
+    localStorage.setItem('formex_roadshows', JSON.stringify(roadshows));
+  } catch (e) {
+    console.error('Error guardando en localStorage:', e);
+    alert('No se pudo guardar permanentemente. Revisa el espacio o los permisos del navegador.');
+  }
+}
 
 const secciones = [
   {id:'generales', nombre:'Datos generales'},
@@ -457,7 +473,8 @@ function guardarRoadshow() {
   const idx = roadshows.findIndex(r => r.id === currentId);
   if (idx >= 0) roadshows[idx] = data;
   else roadshows.push(data);
-  alert('Roadshow guardado (en esta sesión)');
+  persistRoadshows();
+  alert('Roadshow guardado. Puedes seguir editándolo cuando quieras.');
   volverListado();
 }
 function volverListado() {
@@ -531,6 +548,7 @@ async function enviarReporte() {
       mode: 'no-cors',
       body: formData
     });
+    persistRoadshows();
     alert('Reporte enviado. Revisa el Sheet en 10-20 segundos.');
   } catch (err) {
     alert('Error al enviar: ' + err.message);
